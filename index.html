@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>sanga-chat</title>
+<title>Memo</title>
 <style>
   :root {
     --bg: #f4f4f5;
@@ -68,80 +68,80 @@
 
   /* Chat Layout */
   .app {
-    display: none; flex-direction: column; height: 100dvh; max-width: 720px;
+    display: none; flex-direction: column; height: 100dvh; max-width: 420px;
     margin: 0 auto; background: var(--surface); border-left: 1px solid var(--line); border-right: 1px solid var(--line);
   }
   .app.open { display: flex; }
 
   .chat-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--surface); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface); flex-shrink: 0;
   }
-  .chat-head-l { display: flex; align-items: center; gap: 10px; }
+  .chat-head-l { display: flex; align-items: center; gap: 8px; }
   .hash-badge {
-    width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: var(--accent-inv);
-    display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0;
+    width: 24px; height: 24px; border-radius: 7px; background: var(--surface-2); color: var(--ink);
+    border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
   }
-  .chat-head-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .chat-head-title { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
   .member-cnt {
-    font-size: 11px; font-weight: 700; color: var(--muted);
+    font-size: 10px; font-weight: 600; color: var(--muted);
     background: var(--surface-2); border: 1px solid var(--line);
-    padding: 1px 7px; border-radius: 999px;
+    padding: 0 5px; border-radius: 999px;
   }
-  .chat-head-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .chat-head-sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .head-btns { display: flex; gap: 4px; }
   .sync-btn {
-    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-    border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    border-radius: 6px; padding: 4px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer;
   }
 
   .msg-list {
     flex: 1; overflow-y: auto; background: var(--bg);
-    padding: 16px 14px; display: flex; flex-direction: column; gap: 10px;
+    padding: 10px 10px; display: flex; flex-direction: column; gap: 7px;
   }
-  .msg { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
-  .msg.cont { margin-top: -6px; }
+  .msg { display: flex; gap: 6px; align-items: flex-start; max-width: 100%; }
+  .msg.cont { margin-top: -4px; }
   .msg.boss { flex-direction: row-reverse; }
   .avatar {
-    width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line);
-    display: grid; place-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line);
+    display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--muted); flex-shrink: 0; margin-top: 2px;
   }
   .avatar.ghost { visibility: hidden; }
-  .avatar.pickle { background: #d4f0df; color: #27593c; border-color: #b5dfc6; }
-  .avatar.muse { background: #ebe2fc; color: #553891; border-color: #d7c7f7; }
-  .msg-body { display: flex; flex-direction: column; align-items: flex-start; max-width: 78%; min-width: 0; }
+  .avatar.pickle { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+  .avatar.muse { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
+  .msg-body { display: flex; flex-direction: column; align-items: flex-start; max-width: 82%; min-width: 0; }
   .msg.boss .msg-body { align-items: flex-end; }
-  .msg-sender { font-size: 11px; font-weight: 700; margin-bottom: 4px; color: var(--muted); padding-left: 2px; }
-  .msg-row { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
+  .msg-sender { font-size: 10px; font-weight: 600; margin-bottom: 2px; color: var(--muted); padding-left: 2px; }
+  .msg-row { display: flex; align-items: flex-end; gap: 5px; max-width: 100%; }
   .msg.boss .msg-row { flex-direction: row-reverse; }
   .msg-bubble {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 4px 16px 16px 16px;
-    padding: 9px 13px; font-size: 13.5px; line-height: 1.5; word-break: break-word; white-space: pre-wrap;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px 12px 12px 12px;
+    padding: 6px 10px; font-size: 12px; line-height: 1.45; word-break: break-word; white-space: pre-wrap;
   }
   .msg.boss .msg-bubble {
-    background: var(--accent); color: var(--accent-inv); border-color: var(--accent);
-    border-radius: 16px 4px 16px 16px;
+    background: var(--surface-2); color: var(--ink); border-color: var(--line);
+    border-radius: 12px 4px 12px 12px;
   }
-  .msg-time { font-size: 10px; color: var(--muted); flex-shrink: 0; padding-bottom: 2px; }
+  .msg-time { font-size: 9.5px; color: var(--muted); flex-shrink: 0; padding-bottom: 1px; }
 
   .composer {
-    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line); background: var(--surface); flex-shrink: 0;
   }
-  .sender-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sender-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
   .who-btn {
     border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
-    border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    border-radius: 6px; padding: 3px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer;
   }
   .who-btn.active { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
-  .input-row { display: flex; gap: 8px; }
+  .input-row { display: flex; gap: 6px; }
   .memo-input {
     flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface-2);
-    color: var(--ink); border-radius: 999px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; outline: none;
+    color: var(--ink); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-family: inherit; outline: none;
   }
   .send-btn {
-    border: none; background: var(--accent); color: var(--accent-inv);
-    border-radius: 999px; padding: 10px 18px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    border: 1px solid var(--line); background: var(--accent); color: var(--accent-inv);
+    border-radius: 8px; padding: 7px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0;
   }
   .send-btn:disabled { opacity: 0.5; }
 </style>
@@ -153,8 +153,8 @@
     <div class="lock-icon" aria-label="lock">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <div class="lock-title">sanga-chat</div>
-    <div class="lock-sub">입장 비밀번호를 입력해 주세요</div>
+    <div class="lock-title">Memo</div>
+    <div class="lock-sub">Access code</div>
     <input class="lock-input" id="pwInput" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
     <button class="lock-btn" id="pwBtn" type="button">들어가기</button>
     <div class="lock-err" id="pwErr"></div>
@@ -166,11 +166,14 @@
     <div class="chat-head-l">
       <div class="hash-badge">#</div>
       <div>
-        <div class="chat-head-title">sanga-chat <span class="member-cnt">3</span></div>
-        <div class="chat-head-sub">🤍 나 · ✨ 땅까리 · ☁️ 뮤즈 · 2초 동기화</div>
+        <div class="chat-head-title">Memo <span class="member-cnt">3</span></div>
+        <div class="chat-head-sub">2s sync · ESC 잠금</div>
       </div>
     </div>
-    <button class="sync-btn" id="refreshBtn" type="button">새로고침</button>
+    <div class="head-btns">
+      <button class="sync-btn" id="refreshBtn" type="button">새로고침</button>
+      <button class="sync-btn" id="lockBtn" type="button">잠금</button>
+    </div>
   </div>
 
   <div class="msg-list" id="msgList"></div>
@@ -235,7 +238,7 @@
       const isBoss = m.who && m.who.startsWith("대표");
       const isMuse = m.who && m.who.includes("뮤즈");
       const roleCls = isBoss ? "boss" : (isMuse ? "muse" : "pickle");
-      const badgeIcon = isBoss ? "🤍" : (isMuse ? "☁️" : "✨");
+      const badgeIcon = isBoss ? "나" : (isMuse ? "뮤" : "땅");
       const prev = idx > 0 ? list[idx - 1] : null;
       const samePrev = prev && prev.who === m.who;
       const el = document.createElement("div");
@@ -317,6 +320,20 @@
   document.getElementById("memoInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendMemo(); });
   document.getElementById("refreshBtn").addEventListener("click", () => syncMessages(true));
   document.addEventListener("visibilitychange", () => { if (!document.hidden && app.classList.contains("open")) syncMessages(false); });
+
+  function lockNow() {
+    sessionStorage.removeItem(AUTH_KEY);
+    app.classList.remove("open");
+    lockWrap.style.display = "grid";
+    pwInput.value = "";
+    pwErr.textContent = "";
+    pwInput.focus();
+  }
+
+  document.getElementById("lockBtn").addEventListener("click", lockNow);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && app.classList.contains("open")) lockNow();
+  });
 
   if (sessionStorage.getItem(AUTH_KEY) === "1") {
     unlock();
