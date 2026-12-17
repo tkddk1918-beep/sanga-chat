@@ -205,7 +205,15 @@
 
   let timer = null;
   let lastSnapshot = "";
+  let renderedCount = 0;
+  let userScrolledUp = false;
   let activeWho = "대표(나)";
+
+  const msgBox = document.getElementById("msgList");
+  msgBox.addEventListener("scroll", () => {
+    const gap = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight;
+    userScrolledUp = gap > 60;
+  }, { passive: true });
 
   function unlock() {
     lockWrap.style.display = "none";
@@ -230,37 +238,48 @@
   pwBtn.addEventListener("click", tryUnlock);
   pwInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
 
-  function renderMsgs(list) {
-    const box = document.getElementById("msgList");
-    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-    box.innerHTML = "";
-    list.forEach((m, idx) => {
-      const isBoss = m.who && m.who.startsWith("대표");
-      const isMuse = m.who && m.who.includes("뮤즈");
-      const roleCls = isBoss ? "boss" : (isMuse ? "muse" : "pickle");
-      const badgeIcon = isBoss ? "나" : (isMuse ? "뮤" : "땅");
-      const prev = idx > 0 ? list[idx - 1] : null;
-      const samePrev = prev && prev.who === m.who;
-      const el = document.createElement("div");
-      el.className = "msg" + (isBoss ? " boss" : "") + (samePrev ? " cont" : "");
-      const senderHtml = (isBoss || samePrev) ? "" : '<div class="msg-sender"></div>';
-      const avatarHtml = isBoss ? "" : `<div class="avatar ${roleCls}${samePrev ? " ghost" : ""}">${badgeIcon}</div>`;
-      el.innerHTML = `
-        ${avatarHtml}
-        <div class="msg-body">
-          ${senderHtml}
-          <div class="msg-row">
-            <div class="msg-bubble"></div>
-            <div class="msg-time"></div>
-          </div>
+  function buildMsgEl(m, prev) {
+    const isBoss = m.who && m.who.startsWith("대표");
+    const isMuse = m.who && m.who.includes("뮤즈");
+    const roleCls = isBoss ? "boss" : (isMuse ? "muse" : "pickle");
+    const badgeIcon = isBoss ? "나" : (isMuse ? "뮤" : "땅");
+    const samePrev = prev && prev.who === m.who;
+    const el = document.createElement("div");
+    el.className = "msg" + (isBoss ? " boss" : "") + (samePrev ? " cont" : "");
+    const senderHtml = (isBoss || samePrev) ? "" : '<div class="msg-sender"></div>';
+    const avatarHtml = isBoss ? "" : `<div class="avatar ${roleCls}${samePrev ? " ghost" : ""}">${badgeIcon}</div>`;
+    el.innerHTML = `
+      ${avatarHtml}
+      <div class="msg-body">
+        ${senderHtml}
+        <div class="msg-row">
+          <div class="msg-bubble"></div>
+          <div class="msg-time"></div>
         </div>
-      `;
-      if (!isBoss && !samePrev) el.querySelector(".msg-sender").textContent = m.who || "알림";
-      el.querySelector(".msg-bubble").textContent = m.text || "";
-      el.querySelector(".msg-time").textContent = m.time || "";
-      box.appendChild(el);
-    });
-    if (nearBottom) box.scrollTop = box.scrollHeight;
+      </div>
+    `;
+    if (!isBoss && !samePrev) el.querySelector(".msg-sender").textContent = m.who || "알림";
+    el.querySelector(".msg-bubble").textContent = m.text || "";
+    el.querySelector(".msg-time").textContent = m.time || "";
+    return el;
+  }
+
+  function renderMsgs(list, forceBottom) {
+    if (renderedCount === 0 || list.length < renderedCount) {
+      msgBox.innerHTML = "";
+      list.forEach((m, idx) => {
+        msgBox.appendChild(buildMsgEl(m, idx > 0 ? list[idx - 1] : null));
+      });
+    } else {
+      for (let i = renderedCount; i < list.length; i++) {
+        msgBox.appendChild(buildMsgEl(list[i], i > 0 ? list[i - 1] : null));
+      }
+    }
+    renderedCount = list.length;
+    if (forceBottom || !userScrolledUp) {
+      msgBox.scrollTop = msgBox.scrollHeight;
+      if (forceBottom) userScrolledUp = false;
+    }
   }
 
   async function syncMessages(forceScroll) {
@@ -272,11 +291,10 @@
       const snap = JSON.stringify(list);
       if (snap !== lastSnapshot) {
         lastSnapshot = snap;
-        renderMsgs(list);
-        if (forceScroll) {
-          const box = document.getElementById("msgList");
-          box.scrollTop = box.scrollHeight;
-        }
+        renderMsgs(list, forceScroll);
+      } else if (forceScroll) {
+        userScrolledUp = false;
+        msgBox.scrollTop = msgBox.scrollHeight;
       }
     } catch {}
   }
