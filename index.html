@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sanga-chat</title>
+<style>
+  :root {
+    --bg: #f4f4f5;
+    --surface: #ffffff;
+    --surface-2: #f0f0f2;
+    --ink: #111113;
+    --muted: #71717a;
+    --line: #e4e4e7;
+    --accent: #18181b;
+    --accent-inv: #ffffff;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0c0e;
+      --surface: #161619;
+      --surface-2: #202024;
+      --ink: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: #27272a;
+      --accent: #f4f4f5;
+      --accent-inv: #111113;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  /* Lock Screen */
+  .lock-wrap {
+    min-height: 100%; display: grid; place-items: center; padding: 20px;
+  }
+  .lock-box {
+    width: 100%; max-width: 340px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 20px; padding: 28px 22px; box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .lock-icon {
+    width: 44px; height: 44px; margin: 0 auto 12px;
+    border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+    display: grid; place-items: center;
+  }
+  .lock-icon svg { width: 20px; height: 20px; fill: currentColor; }
+  .lock-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .lock-sub { font-size: 12.5px; color: var(--muted); margin: 6px 0 18px; }
+  .lock-input {
+    width: 100%; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); border-radius: 12px; padding: 12px 14px;
+    font-size: 15px; text-align: center; letter-spacing: 0.25em;
+    font-family: inherit; outline: none; margin-bottom: 10px;
+  }
+  .lock-btn {
+    width: 100%; border: none; background: var(--accent); color: var(--accent-inv);
+    border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .lock-err { font-size: 12px; color: #ef4444; margin-top: 10px; min-height: 16px; }
+
+  /* Chat Layout */
+  .app {
+    display: none; flex-direction: column; height: 100dvh; max-width: 720px;
+    margin: 0 auto; background: var(--surface); border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  }
+  .app.open { display: flex; }
+
+  .chat-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--surface); flex-shrink: 0;
+  }
+  .chat-head-l { display: flex; align-items: center; gap: 10px; }
+  .hash-badge {
+    width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: var(--accent-inv);
+    display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+  .chat-head-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .member-cnt {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    background: var(--surface-2); border: 1px solid var(--line);
+    padding: 1px 7px; border-radius: 999px;
+  }
+  .chat-head-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .sync-btn {
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+    border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+
+  .msg-list {
+    flex: 1; overflow-y: auto; background: var(--bg);
+    padding: 16px 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
+  .msg.cont { margin-top: -6px; }
+  .msg.boss { flex-direction: row-reverse; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line);
+    display: grid; place-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+  }
+  .avatar.ghost { visibility: hidden; }
+  .avatar.pickle { background: #d4f0df; color: #27593c; border-color: #b5dfc6; }
+  .avatar.muse { background: #ebe2fc; color: #553891; border-color: #d7c7f7; }
+  .msg-body { display: flex; flex-direction: column; align-items: flex-start; max-width: 78%; min-width: 0; }
+  .msg.boss .msg-body { align-items: flex-end; }
+  .msg-sender { font-size: 11px; font-weight: 700; margin-bottom: 4px; color: var(--muted); padding-left: 2px; }
+  .msg-row { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
+  .msg.boss .msg-row { flex-direction: row-reverse; }
+  .msg-bubble {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px 16px 16px 16px;
+    padding: 9px 13px; font-size: 13.5px; line-height: 1.5; word-break: break-word; white-space: pre-wrap;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .msg.boss .msg-bubble {
+    background: var(--accent); color: var(--accent-inv); border-color: var(--accent);
+    border-radius: 16px 4px 16px 16px;
+  }
+  .msg-time { font-size: 10px; color: var(--muted); flex-shrink: 0; padding-bottom: 2px; }
+
+  .composer {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: var(--surface); flex-shrink: 0;
+  }
+  .sender-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .who-btn {
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .who-btn.active { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
+  .input-row { display: flex; gap: 8px; }
+  .memo-input {
+    flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); border-radius: 999px; padding: 10px 14px; font-size: 13.5px; font-family: inherit; outline: none;
+  }
+  .send-btn {
+    border: none; background: var(--accent); color: var(--accent-inv);
+    border-radius: 999px; padding: 10px 18px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+  }
+  .send-btn:disabled { opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<div class="lock-wrap" id="lockWrap">
+  <div class="lock-box">
+    <div class="lock-icon" aria-label="lock">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+    <div class="lock-title">sanga-chat</div>
+    <div class="lock-sub">입장 비밀번호를 입력해 주세요</div>
+    <input class="lock-input" id="pwInput" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
+    <button class="lock-btn" id="pwBtn" type="button">들어가기</button>
+    <div class="lock-err" id="pwErr"></div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="chat-head">
+    <div class="chat-head-l">
+      <div class="hash-badge">#</div>
+      <div>
+        <div class="chat-head-title">sanga-chat <span class="member-cnt">3</span></div>
+        <div class="chat-head-sub">🤍 나 · ✨ 땅까리 · ☁️ 뮤즈 · 2초 동기화</div>
+      </div>
+    </div>
+    <button class="sync-btn" id="refreshBtn" type="button">새로고침</button>
+  </div>
+
+  <div class="msg-list" id="msgList"></div>
+
+  <div class="composer">
+    <div class="sender-row" id="senderRow">
+      <button class="who-btn active" data-who="대표(나)">대표(나)</button>
+      <button class="who-btn" data-who="땅까리 (피클)">땅까리 (피클)</button>
+      <button class="who-btn" data-who="뮤즈 (Muse)">뮤즈 (Muse)</button>
+    </div>
+    <div class="input-row">
+      <input class="memo-input" id="memoInput" type="text" placeholder="메시지를 입력하세요">
+      <button class="send-btn" id="sendBtn" type="button">전송</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const FB_URL = "https://sanga-studio-default-rtdb.asia-southeast1.firebasedatabase.app/studio/messages.json";
+  const PASS_B64 = "MTEyNQ==";
+  const AUTH_KEY = "sanga_chat_unlocked_v1";
+
+  const lockWrap = document.getElementById("lockWrap");
+  const app = document.getElementById("app");
+  const pwInput = document.getElementById("pwInput");
+  const pwBtn = document.getElementById("pwBtn");
+  const pwErr = document.getElementById("pwErr");
+
+  let timer = null;
+  let lastSnapshot = "";
+  let activeWho = "대표(나)";
+
+  function unlock() {
+    lockWrap.style.display = "none";
+    app.classList.add("open");
+    syncMessages(true);
+    if (!timer) timer = setInterval(() => syncMessages(false), 2000);
+  }
+
+  function tryUnlock() {
+    const val = pwInput.value.trim();
+    if (btoa(val) === PASS_B64) {
+      sessionStorage.setItem(AUTH_KEY, "1");
+      pwErr.textContent = "";
+      unlock();
+    } else {
+      pwErr.textContent = "비밀번호가 맞지 않아요";
+      pwInput.value = "";
+      pwInput.focus();
+    }
+  }
+
+  pwBtn.addEventListener("click", tryUnlock);
+  pwInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+
+  function renderMsgs(list) {
+    const box = document.getElementById("msgList");
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    box.innerHTML = "";
+    list.forEach((m, idx) => {
+      const isBoss = m.who && m.who.startsWith("대표");
+      const isMuse = m.who && m.who.includes("뮤즈");
+      const roleCls = isBoss ? "boss" : (isMuse ? "muse" : "pickle");
+      const badgeIcon = isBoss ? "🤍" : (isMuse ? "☁️" : "✨");
+      const prev = idx > 0 ? list[idx - 1] : null;
+      const samePrev = prev && prev.who === m.who;
+      const el = document.createElement("div");
+      el.className = "msg" + (isBoss ? " boss" : "") + (samePrev ? " cont" : "");
+      const senderHtml = (isBoss || samePrev) ? "" : '<div class="msg-sender"></div>';
+      const avatarHtml = isBoss ? "" : `<div class="avatar ${roleCls}${samePrev ? " ghost" : ""}">${badgeIcon}</div>`;
+      el.innerHTML = `
+        ${avatarHtml}
+        <div class="msg-body">
+          ${senderHtml}
+          <div class="msg-row">
+            <div class="msg-bubble"></div>
+            <div class="msg-time"></div>
+          </div>
+        </div>
+      `;
+      if (!isBoss && !samePrev) el.querySelector(".msg-sender").textContent = m.who || "알림";
+      el.querySelector(".msg-bubble").textContent = m.text || "";
+      el.querySelector(".msg-time").textContent = m.time || "";
+      box.appendChild(el);
+    });
+    if (nearBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  async function syncMessages(forceScroll) {
+    try {
+      const r = await fetch(FB_URL);
+      if (!r.ok) return;
+      const d = await r.json();
+      const list = d && typeof d === "object" ? Object.values(d) : [];
+      const snap = JSON.stringify(list);
+      if (snap !== lastSnapshot) {
+        lastSnapshot = snap;
+        renderMsgs(list);
+        if (forceScroll) {
+          const box = document.getElementById("msgList");
+          box.scrollTop = box.scrollHeight;
+        }
+      }
+    } catch {}
+  }
+
+  document.getElementById("senderRow").addEventListener("click", (e) => {
+    const btn = e.target.closest(".who-btn");
+    if (!btn) return;
+    activeWho = btn.dataset.who;
+    document.querySelectorAll(".who-btn").forEach(b => b.classList.toggle("active", b === btn));
+  });
+
+  async function sendMemo() {
+    const inp = document.getElementById("memoInput");
+    const btn = document.getElementById("sendBtn");
+    const text = inp.value.trim();
+    if (!text) return;
+
+    const now = new Date();
+    const h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2, "0");
+    const ap = h < 12 ? "오전" : "오후";
+    const h12 = h % 12 || 12;
+    const avatar = activeWho.startsWith("대표") ? "🤍" : (activeWho.includes("뮤즈") ? "☁️" : "✨");
+
+    btn.disabled = true;
+    try {
+      await fetch(FB_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ who: activeWho, avatar, time: `${ap} ${h12}:${m}`, text })
+      });
+      inp.value = "";
+      await syncMessages(true);
+    } finally {
+      btn.disabled = false;
+      inp.focus();
+    }
+  }
+
+  document.getElementById("sendBtn").addEventListener("click", sendMemo);
+  document.getElementById("memoInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendMemo(); });
+  document.getElementById("refreshBtn").addEventListener("click", () => syncMessages(true));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && app.classList.contains("open")) syncMessages(false); });
+
+  if (sessionStorage.getItem(AUTH_KEY) === "1") {
+    unlock();
+  } else {
+    pwInput.focus();
+  }
+})();
+</script>
+</body>
+</html>
