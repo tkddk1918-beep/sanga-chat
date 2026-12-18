@@ -15,6 +15,11 @@
     --accent: #18181b;
     --accent-inv: #ffffff;
     --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    /* sender bubble palette (light) */
+    --boss-bg: #FFE6EE;   --boss-ink: #2B1B21;   --boss-line: #F8C8D8;   --boss-link: #B0265C;
+    --pickle-bg: #FFF3DC; --pickle-ink: #2B2316; --pickle-line: #EED9B3; --pickle-link: #8C5700;
+    --muse-bg: #E8F3FF;   --muse-ink: #182433;   --muse-line: #C6DDF8;   --muse-link: #1A5FB4;
+    --mention-bg: rgba(0, 0, 0, 0.055);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -27,6 +32,10 @@
       --accent: #f4f4f5;
       --accent-inv: #111113;
       --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      --boss-bg: #4A2633;   --boss-ink: #FFE9F1;   --boss-line: #703C50;   --boss-link: #FFB3D1;
+      --pickle-bg: #453619; --pickle-ink: #FFF2D9; --pickle-line: #6B5531; --pickle-link: #FFD28A;
+      --muse-bg: #1E344B;   --muse-ink: #E3F0FF;   --muse-line: #355470;   --muse-link: #9FCBFF;
+      --mention-bg: rgba(255, 255, 255, 0.14);
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -35,6 +44,7 @@
     background: var(--bg); color: var(--ink);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
+  button { font-family: inherit; }
 
   /* Lock Screen */
   .lock-wrap {
@@ -88,7 +98,16 @@
     background: var(--surface-2); border: 1px solid var(--line);
     padding: 0 5px; border-radius: 999px;
   }
-  .chat-head-sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .chat-head-sub { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .head-faces { display: inline-flex; align-items: center; flex-shrink: 0; }
+  .head-faces img {
+    width: 17px; height: 17px; border-radius: 50%; object-fit: cover; display: block;
+    border: 1.5px solid var(--surface); margin-left: -5px; background: #fff;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .head-faces img:first-child { margin-left: 0; box-shadow: 0 0 0 1.5px var(--boss-line); }
+  .head-faces img:nth-child(2) { box-shadow: 0 0 0 1.5px var(--pickle-line); }
+  .head-faces img:nth-child(3) { box-shadow: 0 0 0 1.5px var(--muse-line); }
   .head-btns { display: flex; gap: 4px; }
   .sync-btn {
     border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
@@ -102,38 +121,77 @@
   .msg { display: flex; gap: 6px; align-items: flex-start; max-width: 100%; }
   .msg.cont { margin-top: -4px; }
   .msg.boss { flex-direction: row-reverse; }
+
   .avatar {
-    width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line);
-    display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--muted); flex-shrink: 0; margin-top: 2px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #ffffff; border: 1.5px solid var(--line);
+    display: grid; place-items: center; overflow: hidden;
+    font-size: 11px; font-weight: 700; color: var(--muted); flex-shrink: 0; margin-top: 1px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.07);
+  }
+  .avatar img {
+    width: 100%; height: 100%; display: block; border-radius: 50%;
+    object-fit: cover; object-position: center 42%;
+    pointer-events: none; user-select: none; -webkit-user-drag: none;
   }
   .avatar.ghost { visibility: hidden; }
-  .avatar.pickle { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
-  .avatar.muse { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
+  .avatar.boss { border-color: var(--boss-line); background: var(--boss-bg); }
+  .avatar.pickle { border-color: var(--pickle-line); background: var(--pickle-bg); }
+  .avatar.muse { border-color: var(--muse-line); background: var(--muse-bg); }
+  .avatar.unknown { background: var(--surface-2); border-color: var(--line); color: var(--muted); }
+
   .msg-body { display: flex; flex-direction: column; align-items: flex-start; max-width: 82%; min-width: 0; }
   .msg.boss .msg-body { align-items: flex-end; }
-  .msg-sender { font-size: 10px; font-weight: 600; margin-bottom: 2px; color: var(--muted); padding-left: 2px; }
+  .msg-sender { font-size: 10px; font-weight: 700; margin-bottom: 2px; color: var(--muted); padding: 0 3px; }
+  .msg.boss .msg-sender { text-align: right; }
   .msg-row { display: flex; align-items: flex-end; gap: 5px; max-width: 100%; }
   .msg.boss .msg-row { flex-direction: row-reverse; }
   .msg-bubble {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 4px 12px 12px 12px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 4px 12px 12px 12px;
     padding: 6px 10px; font-size: 12px; line-height: 1.45; word-break: break-word; white-space: pre-wrap;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.02);
   }
-  .msg.boss .msg-bubble {
-    background: var(--surface-2); color: var(--ink); border-color: var(--line);
+  .msg.role-boss .msg-bubble {
+    background: var(--boss-bg); color: var(--boss-ink); border-color: var(--boss-line);
     border-radius: 12px 4px 12px 12px;
   }
+  .msg.role-pickle .msg-bubble { background: var(--pickle-bg); color: var(--pickle-ink); border-color: var(--pickle-line); }
+  .msg.role-muse .msg-bubble { background: var(--muse-bg); color: var(--muse-ink); border-color: var(--muse-line); }
+  .msg.role-unknown .msg-bubble { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .msg-bubble a { color: inherit; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+  .msg.role-boss .msg-bubble a { color: var(--boss-link); }
+  .msg.role-pickle .msg-bubble a { color: var(--pickle-link); }
+  .msg.role-muse .msg-bubble a { color: var(--muse-link); }
+  .msg-bubble .mention { font-weight: 800; background: var(--mention-bg); border-radius: 4px; padding: 0 2px; }
+  .msg-bubble strong { font-weight: 800; }
   .msg-time { font-size: 9.5px; color: var(--muted); flex-shrink: 0; padding-bottom: 1px; }
 
   .composer {
     padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line); background: var(--surface); flex-shrink: 0;
   }
-  .sender-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+  .sender-row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
   .who-btn {
+    display: inline-flex; align-items: center; gap: 5px;
     border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
-    border-radius: 6px; padding: 3px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    border-radius: 999px; padding: 2px 8px 2px 3px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s;
   }
-  .who-btn.active { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
+  .who-btn img {
+    width: 18px; height: 18px; border-radius: 50%; object-fit: cover; display: block;
+    flex-shrink: 0; background: #fff; border: 1.5px solid transparent;
+  }
+  .who-btn[data-role="boss"] img { border-color: var(--boss-line); }
+  .who-btn[data-role="pickle"] img { border-color: var(--pickle-line); }
+  .who-btn[data-role="muse"] img { border-color: var(--muse-line); }
+  .who-btn.active[data-role="boss"] { background: var(--boss-bg); color: var(--boss-ink); border-color: var(--boss-line); }
+  .who-btn.active[data-role="pickle"] { background: var(--pickle-bg); color: var(--pickle-ink); border-color: var(--pickle-line); }
+  .who-btn.active[data-role="muse"] { background: var(--muse-bg); color: var(--muse-ink); border-color: var(--muse-line); }
+  .mention-btn {
+    margin-left: auto; border: 1px dashed var(--line); background: transparent; color: var(--muted);
+    border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
+  }
   .input-row { display: flex; gap: 6px; }
   .memo-input {
     flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--surface-2);
@@ -167,7 +225,14 @@
       <div class="hash-badge">#</div>
       <div>
         <div class="chat-head-title">Memo <span class="member-cnt">3</span></div>
-        <div class="chat-head-sub">2s sync · ESC 잠금</div>
+        <div class="chat-head-sub">
+          <span class="head-faces" aria-label="대표(나) 상아, 땅까리 피클, 땅사원 뮤즈">
+            <img src="avatars/boss.png" alt="대표(나) 상아" title="대표(나) · 상아 (분홍 토끼)">
+            <img src="avatars/pickle.png" alt="땅까리 (피클)" title="땅까리 (피클) · 베이지 곰">
+            <img src="avatars/muse.png" alt="땅사원 (뮤즈)" title="땅사원 (뮤즈) · 흰 강아지">
+          </span>
+          <span>2s sync · ESC 잠금</span>
+        </div>
       </div>
     </div>
     <div class="head-btns">
@@ -180,9 +245,10 @@
 
   <div class="composer">
     <div class="sender-row" id="senderRow">
-      <button class="who-btn active" data-who="대표(나)">대표(나)</button>
-      <button class="who-btn" data-who="땅까리 (피클)">땅까리 (피클)</button>
-      <button class="who-btn" data-who="뮤즈 (Muse)">뮤즈 (Muse)</button>
+      <button class="who-btn active" type="button" data-who="대표(나)" data-role="boss"><img src="avatars/boss.png" alt="">대표(나)</button>
+      <button class="who-btn" type="button" data-who="땅까리 (피클)" data-role="pickle"><img src="avatars/pickle.png" alt="">땅까리 (피클)</button>
+      <button class="who-btn" type="button" data-who="땅사원 (뮤즈)" data-role="muse"><img src="avatars/muse.png" alt="">땅사원 (뮤즈)</button>
+      <button class="mention-btn" id="mentionBtn" type="button" title="입력창에 @땅사원(뮤즈) 멘션을 넣어요">@뮤즈 호출</button>
     </div>
     <div class="input-row">
       <input class="memo-input" id="memoInput" type="text" placeholder="메시지를 입력하세요">
@@ -196,6 +262,20 @@
   const FB_URL = "https://sanga-studio-default-rtdb.asia-southeast1.firebasedatabase.app/studio/messages.json";
   const PASS_B64 = "MTEyNQ==";
   const AUTH_KEY = "sanga_chat_unlocked_v1";
+
+  const ROLES = {
+    boss:   { img: "avatars/boss.png",   emoji: "🐰" },
+    pickle: { img: "avatars/pickle.png", emoji: "🐻" },
+    muse:   { img: "avatars/muse.png",   emoji: "🐶" }
+  };
+
+  function roleOf(who) {
+    const w = String(who || "");
+    if (w.startsWith("대표") || w.includes("상아")) return "boss";
+    if (w.includes("뮤즈") || w.includes("땅사원") || /muse/i.test(w)) return "muse";
+    if (w.includes("땅까리") || w.includes("피클") || /pickle/i.test(w)) return "pickle";
+    return "unknown";
+  }
 
   const lockWrap = document.getElementById("lockWrap");
   const app = document.getElementById("app");
@@ -238,29 +318,87 @@
   pwBtn.addEventListener("click", tryUnlock);
   pwInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
 
+  // Render message text safely: URLs become tappable links, @멘션 and **bold** stay readable.
+  const RICH_RE = /(https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+)|(@(?:땅사원(?:\s*\(뮤즈\))?|땅까리(?:\s*\(피클\))?))|(\*\*[^*\n]+\*\*)/g;
+
+  function appendRichText(el, text) {
+    RICH_RE.lastIndex = 0;
+    let last = 0;
+    let m;
+    while ((m = RICH_RE.exec(text)) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (m[1]) {
+        let url = m[1];
+        let tail = "";
+        const tm = url.match(/[)\]}.,;:!?'"]+$/);
+        if (tm) { tail = tm[0]; url = url.slice(0, url.length - tail.length); }
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = url;
+        el.appendChild(a);
+        if (tail) el.appendChild(document.createTextNode(tail));
+      } else if (m[2]) {
+        const s = document.createElement("span");
+        s.className = "mention";
+        s.textContent = m[2];
+        el.appendChild(s);
+      } else if (m[3]) {
+        const st = document.createElement("strong");
+        st.textContent = m[3].slice(2, -2);
+        el.appendChild(st);
+      }
+      last = RICH_RE.lastIndex;
+    }
+    if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+  }
+
   function buildMsgEl(m, prev) {
-    const isBoss = m.who && m.who.startsWith("대표");
-    const isMuse = m.who && m.who.includes("뮤즈");
-    const roleCls = isBoss ? "boss" : (isMuse ? "muse" : "pickle");
-    const badgeIcon = isBoss ? "나" : (isMuse ? "뮤" : "땅");
+    const who = m.who || "";
+    const role = roleOf(who);
+    const isBoss = role === "boss";
     const samePrev = prev && prev.who === m.who;
+
     const el = document.createElement("div");
-    el.className = "msg" + (isBoss ? " boss" : "") + (samePrev ? " cont" : "");
-    const senderHtml = (isBoss || samePrev) ? "" : '<div class="msg-sender"></div>';
-    const avatarHtml = isBoss ? "" : `<div class="avatar ${roleCls}${samePrev ? " ghost" : ""}">${badgeIcon}</div>`;
-    el.innerHTML = `
-      ${avatarHtml}
-      <div class="msg-body">
-        ${senderHtml}
-        <div class="msg-row">
-          <div class="msg-bubble"></div>
-          <div class="msg-time"></div>
-        </div>
-      </div>
-    `;
-    if (!isBoss && !samePrev) el.querySelector(".msg-sender").textContent = m.who || "알림";
-    el.querySelector(".msg-bubble").textContent = m.text || "";
-    el.querySelector(".msg-time").textContent = m.time || "";
+    el.className = "msg role-" + role + (isBoss ? " boss" : "") + (samePrev ? " cont" : "");
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar " + role + (samePrev ? " ghost" : "");
+    avatar.setAttribute("aria-hidden", "true");
+    if (role === "unknown") {
+      avatar.textContent = (who.trim().charAt(0) || "?");
+    } else {
+      const img = document.createElement("img");
+      img.src = ROLES[role].img;
+      img.alt = "";
+      img.draggable = false;
+      img.decoding = "async";
+      avatar.appendChild(img);
+    }
+
+    const body = document.createElement("div");
+    body.className = "msg-body";
+    if (!samePrev) {
+      const sender = document.createElement("div");
+      sender.className = "msg-sender";
+      sender.textContent = who || "알림";
+      body.appendChild(sender);
+    }
+
+    const row = document.createElement("div");
+    row.className = "msg-row";
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+    appendRichText(bubble, m.text || "");
+    const time = document.createElement("div");
+    time.className = "msg-time";
+    time.textContent = m.time || "";
+    row.appendChild(bubble);
+    row.appendChild(time);
+    body.appendChild(row);
+    el.appendChild(avatar);
+    el.appendChild(body);
     return el;
   }
 
@@ -299,11 +437,24 @@
     } catch {}
   }
 
+  function setSender(who) {
+    activeWho = who;
+    document.querySelectorAll(".who-btn").forEach(b => b.classList.toggle("active", b.dataset.who === who));
+  }
+
   document.getElementById("senderRow").addEventListener("click", (e) => {
     const btn = e.target.closest(".who-btn");
     if (!btn) return;
-    activeWho = btn.dataset.who;
-    document.querySelectorAll(".who-btn").forEach(b => b.classList.toggle("active", b === btn));
+    setSender(btn.dataset.who);
+  });
+
+  document.getElementById("mentionBtn").addEventListener("click", () => {
+    setSender("대표(나)");
+    const inp = document.getElementById("memoInput");
+    const mention = "@땅사원(뮤즈) ";
+    if (!inp.value.startsWith(mention)) inp.value = mention + inp.value;
+    inp.focus();
+    try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (err) {}
   });
 
   async function sendMemo() {
@@ -317,7 +468,8 @@
     const m = String(now.getMinutes()).padStart(2, "0");
     const ap = h < 12 ? "오전" : "오후";
     const h12 = h % 12 || 12;
-    const avatar = activeWho.startsWith("대표") ? "🤍" : (activeWho.includes("뮤즈") ? "☁️" : "✨");
+    const role = roleOf(activeWho);
+    const avatar = ROLES[role] ? ROLES[role].emoji : "💬";
 
     btn.disabled = true;
     try {
